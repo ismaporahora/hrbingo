@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Barlow+Condensed:wght@500;600;700&amp;family=Barlow:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #2a1017; }
+  body { font-family: 'Barlow', Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: #e8285f; }
+  a:hover { color: #f45f88; }
+  ::selection { background: #e8285f; color: #0d0608; }
+  .hrb-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+  .hrb-scroll::-webkit-scrollbar { width: 0; height: 0; display: none; }
+  @keyframes hrbSpin { to { transform: rotate(360deg); } }
+  @keyframes hrbFlick { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
+  @keyframes hrbPop { 0% { transform: scale(.92) rotate(-1.5deg); opacity: 0; } 60% { transform: scale(1.02) rotate(.4deg); } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+</style>
+</helmet>
+<div style="height: 100vh; overflow: hidden; background: radial-gradient(130% 100% at 50% -10%, #2a0f17 0%, #180a11 60%, #100810 100%); color: #f7ecd0; padding: 22px clamp(14px, 3vw, 40px) 20px;">
+
+  <header style="max-width: 1600px; margin: 0 auto 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
+    <div>
+      
+      <div style="font-family: 'Anton', sans-serif; font-size: clamp(30px, 4.4vw, 30px); line-height: .82; letter-spacing: .01em; color: #f6eccb; transform: skewX(-9deg); text-transform: uppercase; text-shadow: 0 6px 30px rgba(232,40,95,.25); height: 30px">Heated Rivalry <span style="color: #e8285f;">Bingo</span></div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 4px;">
+      <button onClick="{{ onLangEs }}" style="{{ langEsStyle }}">ES</button>
+      <button onClick="{{ onLangPt }}" style="{{ langPtStyle }}">PT</button>
+      <button onClick="{{ onLangEn }}" style="{{ langEnStyle }}">EN</button>
+      <button onClick="{{ onReset }}" title="Reiniciar" style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 18px; line-height: 1; height: 32px; color: #e8285f; background: none; border: none; padding: 0 6px; cursor: pointer; display: inline-flex; align-items: center; position: relative; top: -1px;">↺</button>
+    </div>
+  </header>
+
+  <div style="max-width: 1600px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch; height: calc(100vh - 130px);">
+
+    <!-- STAGE -->
+    <section style="flex: 8 1 480px; min-width: 320px; height: 100%; display: flex; flex-direction: column; gap: 18px;">
+      <div style="position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0;">
+
+        <sc-if value="{{ isIdle }}" hint-placeholder-val="{{ true }}">
+          <div style="text-align: center;">
+            <button key="{{ hitKey }}" onClick="{{ onStrike }}" style="{{ startBtnStyle }}" style-hover="background: rgba(232,40,95,.18);">🏒</button>
+            
+            <div style="font-family: 'Barlow', sans-serif; font-size: 15px; color: #e0b8c2; max-width: 340px; margin: 8px auto 0;">{{ t.emptyDesc1 }}</div>
+            <div style="font-family: 'Barlow', sans-serif; font-size: 15px; color: #e0b8c2; max-width: 340px; margin: 4px auto 0;">{{ t.emptyDesc2 }}</div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isSpinning }}" hint-placeholder-val="{{ false }}">
+          <div style="text-align: center;">
+            <div style="font-family: 'Anton', sans-serif; font-size: clamp(28px, 4.4vw, 56px); color: #f6eccb; filter: blur(1.2px); animation: hrbFlick .18s linear infinite; max-width: 900px; text-transform: uppercase;">{{ spinText }}</div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ hasCurrent }}" hint-placeholder-val="{{ false }}">
+          <div style="width: 100%; max-width: 1240px; animation: hrbPop .5s cubic-bezier(.2,.9,.25,1) both; text-align: center;">
+
+            <sc-if value="{{ showImg }}" hint-placeholder-val="{{ false }}">
+              <div style="position: relative; border-radius: 18px; overflow: hidden; margin-bottom: 18px;">
+                {{ currentImgEl }}
+                <sc-if value="{{ isRevealed }}" hint-placeholder-val="{{ false }}">
+                  <div style="position: absolute; inset: 0; background: rgba(3,1,2,.7); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 5vh 6%; text-align: center;">
+                    <div style="display: inline-flex; align-items: center; gap: 12px; background: #e8285f; color: #0d0608; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: 20px; padding: 10px 22px; border-radius: 999px;">
+                      <span>{{ currentEp }}</span>
+                      <span style="opacity: .55;">•</span>
+                      <span>{{ currentTs }}</span>
+                    </div>
+                    <div style="font-family: 'Barlow', sans-serif; font-weight: 600; font-size: clamp(28px, 3.6vw, 46px); line-height: 1.12; color: #f6eccb; max-width: 900px;">“{{ currentText }}”</div>
+                    <sc-if value="{{ showTr }}" hint-placeholder-val="{{ false }}">
+                      <div style="font-family: 'Barlow', sans-serif; font-style: italic; font-size: clamp(20px, 2.4vw, 28px); line-height: 1.3; color: #e6c3cc; max-width: 820px;">“{{ currentTr }}”</div>
+                    </sc-if>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ showQuoteMain }}" hint-placeholder-val="{{ false }}">
+              <div style="font-family: 'Anton', sans-serif; font-size: clamp(34px, 5.2vw, 62px); line-height: 1; color: #f6eccb; text-transform: uppercase; padding: 24px 6px;">“{{ currentText }}”</div>
+            </sc-if>
+
+            <sc-if value="{{ noImgReveal }}" hint-placeholder-val="{{ false }}">
+              <div style="display: inline-flex; align-items: center; gap: 12px; margin-bottom: 16px; background: #e8285f; color: #0d0608; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: 20px; padding: 10px 22px; border-radius: 999px;">
+                <span>{{ currentEp }}</span>
+                <span style="opacity: .55;">•</span>
+                <span>{{ currentTs }}</span>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ noImgReveal }}" hint-placeholder-val="{{ false }}">
+              <div style="font-family: 'Barlow', sans-serif; font-style: italic; font-size: clamp(19px, 2.3vw, 27px); line-height: 1.3; color: #e6c3cc; margin-top: 16px; max-width: 720px; margin-left: auto; margin-right: auto;">“{{ currentTr }}”</div>
+            </sc-if>
+
+            <sc-if value="{{ needsAssign }}" hint-placeholder-val="{{ false }}">
+              <label style="display: block; margin-top: 18px; cursor: pointer;">
+                <span style="font-family: 'Barlow Condensed', sans-serif; letter-spacing: .12em; text-transform: uppercase; font-size: 13px; color: #c79aa4; border: 1px dashed rgba(242,230,196,.25); padding: 8px 14px; border-radius: 10px;">{{ t.assign }}</span>
+                <input type="file" accept="image/*" onChange="{{ onAssignFile }}" style="display: none;">
+              </label>
+            </sc-if>
+          </div>
+        </sc-if>
+
+      </div>
+
+      <!-- CONTROLS -->
+      <div style="display: flex; gap: 14px; flex-wrap: wrap; align-items: center;">
+        <div style="font-family: 'Barlow Condensed', sans-serif; letter-spacing: .12em; text-transform: uppercase; font-size: 16px; font-weight: 700; color: #e6c3cc; margin-right: 2px;">
+          <span style="color: #e8285f; font-weight: 700;">{{ drawnCount }}</span> / {{ total }} {{ t.drawnWord }}
+        </div>
+        <sc-if value="{{ hasCurrent }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ onDraw }}" disabled="{{ drawDisabled }}" style="{{ drawBtnStyle }}">{{ drawLabel }}</button>
+        </sc-if>
+        <sc-if value="{{ isSpinning }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ onDraw }}" disabled="{{ drawDisabled }}" style="{{ drawBtnStyle }}">{{ drawLabel }}</button>
+        </sc-if>
+        <sc-if value="{{ canReveal }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ onReveal }}" style="flex: 1 1 200px; min-height: 62px; border: 1px solid rgba(242,230,196,.25); background: rgba(242,230,196,.05); color: #f6eccb; border-radius: 16px; font-family: 'Anton', sans-serif; font-size: 22px; letter-spacing: .04em; text-transform: uppercase; cursor: pointer;">{{ t.reveal }}</button>
+        </sc-if>
+      </div>
+    </section>
+
+    <!-- SIDEBAR -->
+    <aside style="flex: 1 1 210px; min-width: 190px; max-width: 300px; min-height: 0; max-height: calc(100vh - 130px); display: flex; flex-direction: column;">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px 14px;">
+        <div style="font-family: 'Anton', sans-serif; font-size: 19px; line-height: 1; text-transform: uppercase; color: #f6eccb; display: inline-flex; align-items: center;">{{ t.drawn }}</div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <button onClick="{{ onReview }}" style="font-family: 'Barlow Condensed', sans-serif; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; font-size: 12px; line-height: 1; color: #e8285f; background: rgba(232,40,95,.1); border: 1px solid rgba(232,40,95,.35); padding: 7px 12px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center;">{{ t.review }}</button>
+          <button onClick="{{ onNewer }}" disabled="{{ noNewer }}" title="Anterior" style="{{ navNextStyle }}">‹</button>
+          <button onClick="{{ onOlder }}" disabled="{{ noOlder }}" title="Siguiente" style="{{ navPrevStyle }}">›</button>
+        </div>
+      </div>
+      <div class="hrb-scroll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 4px;">
+        <sc-if value="{{ historyEmpty }}" hint-placeholder-val="{{ true }}">
+          <div style="text-align: center; color: #7a555f; font-size: 14px; padding: 40px 16px; font-family: 'Barlow', sans-serif;">{{ t.empty }}</div>
+        </sc-if>
+        <sc-for list="{{ historyView }}" as="item" hint-placeholder-count="3">
+          <div onClick="{{ item.onClick }}" style="background: rgba(3,1,2,.72); border: 1px solid rgba(242,230,196,.08); border-radius: 12px; padding: 11px 13px; margin-bottom: 9px; cursor: pointer;" style-hover="border-color: rgba(232,40,95,.6);">
+            <div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-bottom: 4px;">
+              <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 11px; color: #e8285f;">{{ item.ep }}</span>
+              <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 12px; color: #d29aa6;">{{ item.ts }}</span>
+            </div>
+            <div style="font-family: 'Barlow', sans-serif; font-weight: 700; font-size: 17px; line-height: 1.3; color: #ecdfc0;">“{{ item.text }}”</div>
+            <sc-if value="{{ isEs }}" hint-placeholder-val="{{ true }}">
+              <div style="font-family: 'Barlow', sans-serif; font-style: italic; font-size: 13px; line-height: 1.28; color: #c99aa5; margin-top: 3px;">“{{ item.trShown }}”</div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </aside>
+  </div>
+
+  <sc-if value="{{ reviewOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 50; background: rgba(6,3,5,.97); display: flex; flex-direction: column;">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 20px clamp(16px,3vw,40px); flex: 0 0 auto;">
+        <div style="font-family: 'Anton', sans-serif; font-size: clamp(28px,3.4vw,44px); text-transform: uppercase; color: #f6eccb;">{{ t.review }} <span style="color: #e8285f;">· {{ drawnCount }}/{{ total }}</span></div>
+        <button onClick="{{ onReview }}" style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: 15px; color: #f6eccb; background: rgba(232,40,95,.15); border: 1px solid rgba(232,40,95,.5); padding: 10px 18px; border-radius: 10px; cursor: pointer;">{{ t.close }}</button>
+      </div>
+      <div class="hrb-scroll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 clamp(16px,3vw,40px) 40px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; align-content: start;">
+        <sc-for list="{{ reviewView }}" as="item" hint-placeholder-count="6">
+          <div style="border-radius: 14px; overflow: hidden; background: #050203; border: 1px solid rgba(242,230,196,.1);">
+            <sc-if value="{{ item.hasImg }}" hint-placeholder-val="{{ true }}">
+              {{ item.imgEl }}
+            </sc-if>
+            <div style="padding: 12px 14px 14px;">
+              <div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-bottom: 5px;">
+                <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; color: #e8285f;">{{ item.ep }}</span>
+                <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 13px; color: #d29aa6;">{{ item.ts }}</span>
+              </div>
+              <div style="font-family: 'Barlow', sans-serif; font-weight: 700; font-size: 18px; line-height: 1.25; color: #ecdfc0;">“{{ item.text }}”</div>
+              <sc-if value="{{ isEs }}" hint-placeholder-val="{{ true }}">
+                <div style="font-family: 'Barlow', sans-serif; font-style: italic; font-size: 14px; line-height: 1.28; color: #c99aa5; margin-top: 4px;">“{{ item.trShown }}”</div>
+              </sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ confirmReset }}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 60; background: rgba(6,3,5,.8); display: flex; align-items: center; justify-content: center; padding: 24px;">
+      <div style="max-width: 420px; width: 100%; background: #0c0509; border: 1px solid rgba(232,40,95,.4); border-radius: 18px; padding: 28px; text-align: center;">
+        <div style="font-family: 'Anton', sans-serif; font-size: 30px; text-transform: uppercase; color: #f6eccb; margin-bottom: 8px;">{{ t.confirmTitle }}</div>
+        <div style="font-family: 'Barlow', sans-serif; font-size: 15px; color: #e0b8c2; margin-bottom: 22px;">{{ t.confirmBody }}</div>
+        <div style="display: flex; gap: 12px; justify-content: center;">
+          <button onClick="{{ onCancelReset }}" style="flex: 1; min-height: 48px; border: 1px solid rgba(242,230,196,.25); background: rgba(242,230,196,.05); color: #f6eccb; border-radius: 12px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 15px; cursor: pointer;">{{ t.cancel }}</button>
+          <button onClick="{{ onConfirmReset }}" style="flex: 1; min-height: 48px; border: none; background: #e8285f; color: #0d0608; border-radius: 12px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 15px; cursor: pointer;">{{ t.reset }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const EP = [
+      { n: 1, name: 'E1 Rookies', q: [
+        ['00:42','Oke','Ok'],['08:53','More','Más'],['14:54','Not here.','Acá no.'],['15:11','Is what you want?','¿Es lo que querés?'],
+        ['15:32','What is your room number? / 14:10','¿Cuál es tu número de habitación? / 14:10'],['15:47','I might open. I might knock.','Capaz abro. Capaz toco la puerta.'],
+        ['16:09','What are you doing, dude?','¿Qué estás haciendo, boludo?'],['17:37','This is such a bad idea.','Esto es una pésima idea.'],
+        ['20:04','Do I make you curious?','¿Te doy curiosidad?'],['23:31','Let me show you how to do this, kid.','Dejame mostrarte cómo se hace esto, pibe.'],
+        ['26:58','Is lie, liar told you that.','Es mentira, un mentiroso te dijo eso.'],['30:02','Will you disappoint them?','¿Los vas a decepcionar?'],
+        ['34:57','12:21','12:21'],['35:43','Is someone chasing you?','¿Alguien te está persiguiendo?'],['37:57','What color is Big?','¿De qué color es Big?'],
+        ['38:20','We should let him listen — like a mating call.','Deberíamos dejar que escuche, como un llamado de apareamiento.'],['38:48','You are homeless.','Sos un sin techo.'],
+        ['38:54','Hollander, you are having a panic attack.','Hollander, estás teniendo un ataque de pánico.'],['39:36','Oh my god, Hollander, you are so boring.','Dios mío, Hollander, sos tan aburrido.'],
+        ['39:45','You have phone, give.','Tenés teléfono, dame.'],['40:08','Jane','Jane'],['41:45','Bird food only.','Solo comida para pájaros.'],
+        ['44:07',"Then where's your boy, Rozanov?",'Entonces, ¿dónde está tu chico, Rozanov?'],['46:02',"Here's fucking view, Hollander, check it out.",'Mirá esta vista de mierda, Hollander, fijate.'] ] },
+      { n: 2, name: 'E2 Olympians', q: [
+        ['07:04','Never in life have I blushed. Russians do not do this.','Nunca en mi vida me sonrojé. Los rusos no hacemos esto.'],['07:22','You will murder me. Maybe get in.','Me vas a matar. Mejor subí.'],
+        ['07:35',"You were hard, weren't you?",'Estabas duro, ¿no?'],['08:08','Mr. Businessman. Mr. Landlord.','Señor Empresario. Señor Propietario.'],
+        ['09:07','No, you come here.','No, vení vos para acá.'],['09:47','You think this will be enough?','¿Pensás que esto va a alcanzar?'],
+        ['12:56',"You killed me, Hollander. I'm dead.",'Me mataste, Hollander. Estoy muerto.'],['14:23','Such a good trick.','Qué buen truco.'],
+        ['18:18','No, I did not answer your boring text.','No, no te contesté el mensaje aburrido.'],['29:08','For you, Mama.','Para vos, Mamá.'],
+        ['33:15','When did your English get so good?','¿Cuándo se te puso tan bien el inglés?'],['33:35','Wow, genetic.','Wow, genética.'],
+        ['36:42',"It's my special night, Hollander, I want to watch.",'Es mi noche especial, Hollander, quiero mirar.'],['37:55','Fuck.','Mierda.'],
+        ['38:26','I need you.','Te necesito.'],['42:05',"We didn't even kiss.",'Ni siquiera nos besamos.'] ] },
+      { n: 3, name: 'E3 Hunter', q: [
+        ['03:23',"No, no, I'm easy.",'No, no, soy fácil.'],['03:30','Oh, you mean Blue Moon Over Brooklyn.','Ah, te referís a Blue Moon Over Brooklyn.'],
+        ['03:41',"Oh, so you're kind of wild.",'Ah, o sea que sos medio salvaje.'],['04:52','Girl.','Nena.'],['05:28','Thank you, Kyle.','Gracias, Kyle.'],
+        ['08:33',"It's a sports bar, let's watch sports.",'Es un bar deportivo, miremos deportes.'],['11:57','You all look like hot lumberjacks by the end of May.','Para fines de mayo todos parecen leñadores de re buenos.'],
+        ['13:22','Good job, I love you.','Bien hecho, te amo.'],['13:57',"You're starting to sound like him.",'Estás empezando a hablar como él.'],
+        ['16:27','Do you think you can handle quiche?','¿Pensás que aguantás una quiche?'],['17:07','Do you like Mexican food?','¿Te gusta la comida mexicana?'],
+        ['19:14','Or I pick, or…','O elijo yo, o…'],['20:03',"I can't believe you're even into me.",'No puedo creer que encima te guste yo.'],
+        ['21:09','Can you stay? Then stay, please.','¿Te podés quedar? Entonces quedate, por favor.'],['22:21','Can I fuck you? Absolutely.','¿Te puedo coger? Obvio.'],
+        ['24:48',"But I really, really like you, and I want you to stay, so I'm asking for what I want.",'Pero me gustás muchísimo, y quiero que te quedes, así que estoy pidiendo lo que quiero.'],
+        ['27:49','Extra banana.','Banana extra.'],['40:31','He deserves sunshine, and so do you.','Él se merece sol, y vos también.'] ] },
+      { n: 4, name: 'E4 Rose', q: [
+        ['01:12','Having a good night?','¿La estás pasando bien?'],['07:22','You want to get me pregnant too?','¿También me querés dejar embarazado?'],
+        ['10:12','Not even Jane.','Ni siquiera Jane.'],['10:59','So Lily is just a buddy?','¿Entonces Lily es solo una amiga?'],['12:07','Mr. Real Estate.','Señor Inmobiliario.'],
+        ['12:10','Do you think we need to talk?','¿Pensás que tenemos que hablar?'],['13:01','I should go… or you can stay.','Debería irme… o te podés quedar.'],
+        ['14:31','You like tuna melt.','Te gusta el sándwich de atún gratinado.'],['15:43','They say you are boring too.','Dicen que vos también sos aburrido.'],
+        ['17:52',"I don't know that side of you at all.",'No conozco para nada ese lado tuyo.'],['18:44','I like girls, but I also like you.','Me gustan las chicas, pero también me gustás vos.'],
+        ['20:30','Ah, you speak Russian now?','Ah, ¿ahora hablás ruso?'],['22:50','You gonna cum for me, Rozanov?','¿Te vas a venir para mí, Rozanov?'],
+        ['24:30','Hollander.','Hollander.'],['35:14','I stubbed my toe.','Me golpeé el dedo del pie.'],['36:55','Fuck this shit.','Que se vaya todo a la mierda.'] ] },
+      { n: 5, name: "E5 I'll Believe in Anything", q: [
+        ['05:38','Square peg in a round hole.','Clavija cuadrada en agujero redondo.'],['06:29','Can I ask whether you have been with another guy?','¿Te puedo preguntar si estuviste con otro chico?'],
+        ['07:14','I kind of prefer to be the hole rather than the peg.','Como que prefiero ser el agujero antes que la clavija.'],['10:52','You would have him center me?','¿Harías que él sea mi centro?'],
+        ['12:31','So this has nothing to do with Rose Landry?','¿O sea que esto no tiene nada que ver con Rose Landry?'],['14:20','I hired a stylist.','Contraté a un estilista.'],
+        ['15:33',"We're just not compatible.",'Simplemente no somos compatibles.'],['17:00','There\u2019s a shark in the water.','Hay un tiburón en el agua.'],
+        ['17:20','Great pass, great goal.','Gran pase, gran gol.'],['17:35','Can you give these kids some money?','¿Les podés dar plata a estos chicos?'],
+        ['18:04','Found you. So you were looking for me?','Te encontré. ¿O sea que me estabas buscando?'],['20:09','What was different, that you ran away?','¿Qué fue distinto, que saliste corriendo?'],
+        ['22:43','I think I like you a bit too much.','Creo que me gustás un poco demasiado.'],['22:59','Because Russia.','Porque Rusia.'],
+        ['23:54','Hey, hey — All-Stars game!','¡Eh, eh, partido de las estrellas!'],['24:37','Good night, Shane. Good night, Ilya.','Buenas noches, Shane. Buenas noches, Ilya.'],
+        ['24:51','Boston, Lily is texting you.','Boston, Lily te está escribiendo.'],['26:23','Everyone must know this — Shane Hollander is an asshole.','Que todos sepan esto: Shane Hollander es un pelotudo.'],
+        ['26:31','The rumors are true — Montreal goes home crying.','Los rumores son ciertos: Montreal se va llorando a casa.'],['28:07','Ilya never listen to voicemail.','Ilya nunca escucha mensaje de voz.'],
+        ['28:40',"I'll be better when I see you in your glasses.",'Voy a estar mejor cuando te vea con los anteojos.'],['29:49','Glasses back on — tap, tap, tap.','Anteojos puestos de nuevo, tac, tac, tac.'],
+        ['34:20','I just hope Jane knows how lucky he is.','Solo espero que Jane sepa la suerte que tiene.'],['35:14','Ok, not good — probably bad.','Ok, no está bien, probablemente esté mal.'],
+        ['36:43','(Full Russian monologue)','(Monólogo completo en ruso)'],['40:50',"How about, 'I wish you were here right now'?",'¿Qué tal “ojalá estuvieras acá ahora mismo”?'],
+        ['41:58','Front door brave.','Valiente por la puerta de entrada.'],['43:04','Marleau, you motherfucker.','Marleau, hijo de puta.'],['45:12','Better.','Mejor.'],
+        ['45:46','Will you come to my cottage this summer?','¿Vas a venir a mi cabaña este verano?'],['49:01',"My head is fine, and I'm a fully grown adult.",'Mi cabeza está bien, y soy un adulto hecho y derecho.'],
+        ['53:24',"Skip kiss? — You don't have to do this. — Yes, I do.",'¿Nos salteamos el beso? — No tenés que hacer esto. — Sí, tengo que hacerlo.'],['54:22',"I'm coming to the cottage.",'Voy a ir a la cabaña.'] ] },
+      { n: 6, name: 'E6 The Cottage', q: [
+        ['03:39',"(Scott Hunter's speech)",'(Discurso de Scott Hunter)'],['09:58','Let\u2019s be honest with each other about how we really feel.','Seamos honestos el uno con el otro sobre lo que realmente sentimos.'],
+        ['11:01',"Sir, I'm just a bellboy, you can't treat the staff like this.",'Señor, yo solo soy botones, no puede tratar así al personal.'],
+        ['12:20',"You cut it in half? What, you can't do math?",'¿Lo cortaste a la mitad? ¿Qué, no sabés hacer cuentas?'],['13:35','Woah, McGill — what is McGill?','Che, McGill, ¿qué es McGill?'],
+        ['14:15','Oh, this is my fault.','Ay, esto es culpa mía.'],['14:37','You can tell your parents you are gay without giving them a list.','Les podés decir a tus padres que sos gay sin darles una lista.'],
+        ['15:05','So we just sit here and look at it?','¿Entonces nos quedamos acá sentados mirándolo?'],['15:53','Stupid Canadian wolf-bird.','Estúpido pájaro-lobo canadiense.'],
+        ['18:17','Do you want to go inside?','¿Querés entrar?'],['18:48','I like you.','Me gustás.'],['19:19','Better than Yankees.','Mejor que los Yankees.'],
+        ['19:31',"I'm on the cover of The Game.",'Estoy en la tapa de The Game.'],['22:05',"I just had se— someone's at the door.",'Recién tuve se— hay alguien en la puerta.'],
+        ['25:12',"But I'm always thinking about this slow hockey player with beautiful freckles.",'Pero siempre estoy pensando en este jugador de hockey lento con pecas hermosas.'],
+        ['25:36',"I'm always wishing these women were him.",'Siempre deseo que estas mujeres fueran él.'],['25:50','Do you want that problem to go away?','¿Querés que ese problema desaparezca?'],
+        ['26:06',"Don't marry Svetlana.",'No te cases con Svetlana.'],['29:33','Is that what you want — to be together?','¿Eso es lo que querés, estar juntos?'],
+        ['30:01','I love you.','Te amo.'],['33:44','She would have loved you… like I love you.','Ella te hubiera amado… como te amo yo.'],
+        ['35:07','Gimme kiss.','Dame un beso.'],['37:14',"Maybe he didn't even notice.",'Capaz ni se dio cuenta.'],
+        ['38:06',"Oh, they don't know I play for Boston.",'Ah, no saben que juego para Boston.'],['38:41','Maybe you should wait in the car.','Capaz deberías esperar en el auto.'],
+        ['39:42',"Lovers? Ilya, that's gross.",'¿Amantes? Ilya, qué asco.'],['41:14','Since rookie season, the summer before.','Desde la temporada de rookie, el verano anterior.'],
+        ['42:27','Do you let dad win at cards? I\u2019d rather die.','¿Dejás que papá gane a las cartas? Prefiero morirme.'],
+        ['43:23',"I've been with many women, but I've only been in love with one person.",'Estuve con muchas mujeres, pero solo estuve enamorado de una sola persona.'],
+        ['44:48','You have nothing to apologise for.','No tenés nada de qué disculparte.'],['47:21',"He's trying to be loyal to me, not Boston.",'Está tratando de serme leal a mí, no a Boston.'],
+        ['48:06','Your family is here. Your boyfriend is here.','Tu familia está acá. Tu novio está acá.'] ] },
+    ];
+    const all = [];
+    EP.forEach(ep => ep.q.forEach(([ts, text, tr]) => {
+      all.push({ id: 'e' + ep.n + '-' + ts.replace(':', ''), ep: ep.name, epNum: ep.n, ts, text, tr });
+    }));
+    this.all = all;
+    this.byId = {};
+    const PT = {
+      'e1-0042':'Tá','e1-0853':'Mais','e1-1454':'Aqui não.','e1-1511':'É o que você quer?',
+      'e1-1532':'Qual é o número do seu quarto? / 14:10','e1-1547':'Talvez eu abra. Talvez eu bata.',
+      'e1-1609':'O que você tá fazendo, cara?','e1-1737':'Isso é uma péssima ideia.',
+      'e1-2004':'Eu te deixo curioso?','e1-2331':'Deixa eu te mostrar como se faz, garoto.',
+      'e1-2658':'É mentira, um mentiroso te disse isso.','e1-3002':'Você vai decepcioná-los?',
+      'e1-3457':'12:21','e1-3543':'Alguém está te perseguindo?','e1-3757':'De que cor é o Big?',
+      'e1-3820':'A gente devia deixar ele ouvir — tipo um chamado de acasalamento.','e1-3848':'Você é um sem-teto.',
+      'e1-3854':'Hollander, você está tendo um ataque de pânico.','e1-3936':'Meu Deus, Hollander, você é tão sem graça.',
+      'e1-3945':'Você tem telefone, dá aqui.','e1-4008':'Jane','e1-4145':'Só comida de passarinho.',
+      'e1-4407':'Então, cadê o seu garoto, Rozanov?','e1-4602':'Olha essa vista do caralho, Hollander, dá uma olhada.',
+      'e2-0704':'Nunca na vida eu corei. Russos não fazem isso.','e2-0722':'Você vai me matar. Melhor entrar.',
+      'e2-0735':'Você estava duro, não estava?','e2-0808':'Senhor Empresário. Senhor Proprietário.',
+      'e2-0907':'Não, vem você aqui.','e2-0947':'Você acha que isso vai bastar?',
+      'e2-1256':'Você me matou, Hollander. Estou morto.','e2-1423':'Que truque bom.',
+      'e2-1818':'Não, eu não respondi a sua mensagem chata.','e2-2908':'Para você, Mamãe.',
+      'e2-3315':'Quando o seu inglês ficou tão bom?','e2-3335':'Uau, genética.',
+      'e2-3642':'É a minha noite especial, Hollander, eu quero assistir.','e2-3755':'Merda.',
+      'e2-3826':'Eu preciso de você.','e2-4205':'A gente nem se beijou.',
+      'e3-0323':'Não, não, sou tranquilo.','e3-0330':'Ah, você quer dizer Blue Moon Over Brooklyn.',
+      'e3-0341':'Ah, então você é meio selvagem.','e3-0452':'Garota.','e3-0528':'Obrigado, Kyle.',
+      'e3-0833':'É um bar de esportes, vamos ver esporte.','e3-1157':'Vocês todos parecem lenhadores gostosos lá pro fim de maio.',
+      'e3-1322':'Bom trabalho, eu te amo.','e3-1357':'Você tá começando a falar igual a ele.',
+      'e3-1627':'Você acha que aguenta uma quiche?','e3-1707':'Você gosta de comida mexicana?',
+      'e3-1914':'Ou eu escolho, ou…','e3-2003':'Não acredito que você gosta de mim.',
+      'e3-2109':'Você pode ficar? Então fica, por favor.','e3-2221':'Posso te comer? Com certeza.',
+      'e3-2448':'Mas eu gosto muito, muito de você, e quero que você fique, então estou pedindo o que quero.',
+      'e3-2749':'Banana extra.','e3-4031':'Ele merece sol, e você também.',
+      'e4-0112':'Curtindo a noite?','e4-0722':'Você quer me engravidar também?','e4-1012':'Nem a Jane.',
+      'e4-1059':'Então a Lily é só uma amiga?','e4-1207':'Senhor Imobiliária.','e4-1210':'Você acha que a gente precisa conversar?',
+      'e4-1301':'Eu deveria ir… ou você pode ficar.','e4-1431':'Você gosta de sanduíche de atum gratinado.',
+      'e4-1543':'Dizem que você também é sem graça.','e4-1752':'Eu não conheço esse seu lado de jeito nenhum.',
+      'e4-1844':'Eu gosto de garotas, mas também gosto de você.','e4-2030':'Ah, agora você fala russo?',
+      'e4-2250':'Você vai gozar pra mim, Rozanov?','e4-2430':'Hollander.','e4-3514':'Bati o dedo do pé.','e4-3655':'Foda-se essa merda.',
+      'e5-0538':'Pino quadrado em buraco redondo.','e5-0629':'Posso perguntar se você já ficou com outro cara?',
+      'e5-0714':'Meio que prefiro ser o buraco do que o pino.','e5-1052':'Você deixaria ele ser meu centro?',
+      'e5-1231':'Então isso não tem nada a ver com a Rose Landry?','e5-1420':'Contratei um estilista.',
+      'e5-1533':'A gente simplesmente não é compatível.','e5-1700':'Tem um tubarão na água.',
+      'e5-1720':'Belo passe, belo gol.','e5-1735':'Você pode dar um dinheiro pra essas crianças?',
+      'e5-1804':'Te achei. Então você estava me procurando?','e5-2009':'O que foi diferente, que você saiu correndo?',
+      'e5-2243':'Acho que gosto de você um pouco demais.','e5-2259':'Porque Rússia.',
+      'e5-2354':'Ei, ei — jogo das estrelas!','e5-2437':'Boa noite, Shane. Boa noite, Ilya.',
+      'e5-2451':'Boston, a Lily tá te mandando mensagem.','e5-2623':'Todo mundo precisa saber disso — Shane Hollander é um babaca.',
+      'e5-2631':'Os boatos são verdade — Montreal vai pra casa chorando.','e5-2807':'Ilya nunca escuta mensagem de voz.',
+      'e5-2840':'Vou ficar melhor quando te ver de óculos.','e5-2949':'Óculos de volta — tec, tec, tec.',
+      'e5-3420':'Só espero que o Jane saiba a sorte que tem.','e5-3514':'Ok, não tá bom — provavelmente ruim.',
+      'e5-3643':'(Monólogo inteiro em russo)','e5-4050':'Que tal “queria que você estivesse aqui agora”?',
+      'e5-4158':'Corajoso pela porta da frente.','e5-4304':'Marleau, seu filho da puta.','e5-4512':'Melhor.',
+      'e5-4546':'Você vem pra minha cabana neste verão?','e5-4901':'Minha cabeça tá bem, e eu sou um adulto feito.',
+      'e5-5324':'Pular o beijo? — Você não precisa fazer isso. — Preciso sim.','e5-5422':'Eu vou pra cabana.',
+      'e6-0339':'(Discurso do Scott Hunter)','e6-0958':'Vamos ser honestos um com o outro sobre o que a gente realmente sente.',
+      'e6-1101':'Senhor, eu sou só o mensageiro, você não pode tratar a equipe assim.','e6-1220':'Você cortou ao meio? Quê, não sabe fazer conta?',
+      'e6-1335':'Uau, McGill — o que é McGill?','e6-1415':'Ah, isso é culpa minha.',
+      'e6-1437':'Você pode dizer aos seus pais que é gay sem dar uma lista pra eles.','e6-1505':'Então a gente só senta aqui e fica olhando?',
+      'e6-1553':'Estúpido pássaro-lobo canadense.','e6-1817':'Você quer entrar?','e6-1848':'Eu gosto de você.',
+      'e6-1919':'Melhor que os Yankees.','e6-1931':'Estou na capa da The Game.','e6-2205':'Acabei de fazer se— tem alguém na porta.',
+      'e6-2512':'Mas eu tô sempre pensando nesse jogador de hóquei lento com sardas lindas.','e6-2536':'Eu sempre desejo que essas mulheres fossem ele.',
+      'e6-2550':'Você quer que esse problema desapareça?','e6-2606':'Não se case com a Svetlana.',
+      'e6-2933':'É isso que você quer — ficar juntos?','e6-3001':'Eu te amo.',
+      'e6-3344':'Ela teria te amado… como eu te amo.','e6-3507':'Me dá um beijo.',
+      'e6-3714':'Talvez ele nem tenha percebido.','e6-3806':'Ah, eles não sabem que eu jogo pelo Boston.',
+      'e6-3841':'Talvez você devesse esperar no carro.','e6-3942':'Amantes? Ilya, que nojo.',
+      'e6-4114':'Desde a temporada de novato, no verão anterior.','e6-4227':'Você deixa o papai ganhar nas cartas? Prefiro morrer.',
+      'e6-4323':'Estive com muitas mulheres, mas só me apaixonei por uma pessoa.','e6-4448':'Você não tem nada pelo que se desculpar.',
+      'e6-4721':'Ele tá tentando ser leal a mim, não ao Boston.','e6-4806':'Sua família está aqui. Seu namorado está aqui.',
+    };
+    all.forEach(q => { q.trp = PT[q.id] || q.tr; this.byId[q.id] = q; });
+    this.state = {
+      remaining: this._shuffle(all.map(q => q.id)),
+      history: [],
+      current: null,
+      revealed: false,
+      spinning: false,
+      spinText: '',
+      images: {},
+      frames: {},
+      reviewOpen: false,
+      confirmReset: false,
+      lang: 'es',
+      hitKey: 0,
+      hitting: false,
+    };
+    this._spinTimer = null;
+    this._spinStop = null;
+  }
+
+  _shuffle(a) {
+    a = a.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  componentDidMount() {
+    fetch('assets/images.json').then(r => r.json())
+      .then(m => this.setState(s => ({ images: { ...m, ...s.images } })))
+      .catch(() => {});
+  }
+
+  componentWillUnmount() {
+    clearInterval(this._spinTimer);
+    clearTimeout(this._spinStop);
+  }
+
+  _pushCurrent(s) {
+    const q = s.current;
+    if (!q) return s.history;
+    const already = s.history.some(h => h.text === q.text && h.ts === q.ts);
+    return already ? s.history : [{ id: q.id, ep: q.ep, ts: q.ts, text: q.text, tr: q.tr }, ...s.history];
+  }
+
+  strike = () => {
+    if (this.state.spinning || this.state.remaining.length === 0) return;
+    this.draw();
+  };
+
+  draw = () => {
+    if (this.state.spinning || this.state.remaining.length === 0) return;
+    this.setState(s => ({ spinning: true, current: null, revealed: false, history: this._pushCurrent(s), hitKey: s.hitKey + 1 }));
+    this._spinTimer = setInterval(() => {
+      const q = this.all[Math.floor(Math.random() * this.all.length)];
+      this.setState({ spinText: '\u201C' + q.text + '\u201D' });
+    }, 85);
+    this._spinStop = setTimeout(() => {
+      clearInterval(this._spinTimer);
+      this.setState(s => {
+        const rem = s.remaining.slice();
+        const id = rem.shift();
+        const q = this.byId[id];
+        return { spinning: false, remaining: rem, current: q, revealed: false };
+      });
+    }, 1150);
+  };
+
+  reveal = () => {
+    this.setState(s => ({ revealed: true, history: this._pushCurrent(s) }));
+  };
+
+  pick = (id) => {
+    const q = this.byId[id];
+    if (!q) return;
+    clearInterval(this._spinTimer);
+    clearTimeout(this._spinStop);
+    this.setState(s => ({ spinning: false, current: q, revealed: true, history: this._pushCurrent(s) }));
+  };
+
+  toggleReview = () => { this.setState(s => ({ reviewOpen: !s.reviewOpen, history: this._pushCurrent(s) })); };
+
+  _curIdx() {
+    const s = this.state;
+    if (!s.current) return -1;
+    return s.history.findIndex(h => h.id === s.current.id);
+  }
+
+  goOlder = () => {
+    const idx = this._curIdx();
+    const h = this.state.history;
+    if (idx >= 0 && idx < h.length - 1) this.pick(h[idx + 1].id);
+  };
+
+  goNewer = () => {
+    const idx = this._curIdx();
+    const h = this.state.history;
+    if (idx > 0) this.pick(h[idx - 1].id);
+  };
+
+  reset = () => { this.setState({ confirmReset: true }); };
+
+  doReset = () => {
+    clearInterval(this._spinTimer);
+    clearTimeout(this._spinStop);
+    this.setState({ remaining: this._shuffle(this.all.map(q => q.id)),
+      history: [], current: null, revealed: false, spinning: false, spinText: '', confirmReset: false, reviewOpen: false });
+  };
+
+  cancelReset = () => { this.setState({ confirmReset: false }); };
+
+  setLang = (lang) => () => { this.setState({ lang }); };
+
+  _langStyle(active) {
+    return 'font-family: \'Barlow Condensed\', sans-serif; font-weight: 700; font-size: 14px; line-height: 1; letter-spacing: .08em; padding: 0 6px; height: 32px; border: none; background: none; cursor: pointer; display: inline-flex; align-items: center; color: ' +
+      (active ? '#e8285f' : 'rgba(242,230,196,.4)') + ';';
+  }
+
+  _matchQuote(name) {
+    const n = name.toLowerCase();
+    let best = null;
+    for (const q of this.all) {
+      const mm = q.ts.slice(0, 2), ss = q.ts.slice(3, 5);
+      const tsPatterns = [mm + ss, mm + '-' + ss, mm + '_' + ss, mm + '.' + ss, mm + ':' + ss, q.ts];
+      const hasTs = tsPatterns.some(p => n.includes(p));
+      if (!hasTs) continue;
+      const epPatterns = ['e' + q.epNum, 'ep' + q.epNum, q.epNum + 'x', 's01e0' + q.epNum, 'e0' + q.epNum, 'episode' + q.epNum, '-0' + q.epNum + '-'];
+      const hasEp = epPatterns.some(p => n.includes(p));
+      if (hasEp) return q.id;
+      if (!best) best = q.id;
+    }
+    return best;
+  }
+
+  onBulkFiles = (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    const add = {};
+    files.forEach(f => {
+      const id = this._matchQuote(f.name);
+      if (id) add[id] = URL.createObjectURL(f);
+    });
+    e.target.value = '';
+    if (Object.keys(add).length) this.setState(s => ({ images: { ...s.images, ...add } }));
+  };
+
+  onAssign = (e) => {
+    const f = (e.target.files || [])[0];
+    const cur = this.state.current;
+    if (!f || !cur) return;
+    const url = URL.createObjectURL(f);
+    e.target.value = '';
+    this.setState(s => ({ images: { ...s.images, [cur.id]: url } }));
+  };
+
+  renderVals() {
+    const s = this.state;
+    const cur = s.current;
+    const hasImg = cur ? !!s.images[cur.id] : false;
+    const drawBtnStyle = 'flex: 2 1 260px; min-height: 62px; border: none; border-radius: 16px; font-family: \'Anton\', sans-serif; font-size: 26px; letter-spacing: .04em; text-transform: uppercase; cursor: ' +
+      (s.spinning || s.remaining.length === 0 ? 'not-allowed' : 'pointer') + '; background: ' +
+      (s.spinning || s.remaining.length === 0 ? '#5a2333' : '#e8285f') + '; color: ' +
+      (s.spinning || s.remaining.length === 0 ? '#b98a95' : '#0d0608') + ';';
+    const navBtn = 'font-family: \'Barlow Condensed\', sans-serif; font-weight: 600; font-size: 12px; line-height: 1; letter-spacing: .1em; text-transform: uppercase; color: #e8285f; background: rgba(232,40,95,.1); border: 1px solid rgba(232,40,95,.35); padding: 7px 12px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center;';
+    const navIdx = this._curIdx();
+    const noOlder = navIdx < 0 || navIdx >= s.history.length - 1;
+    const noNewer = navIdx <= 0;
+    const es = s.lang === 'es';
+    const pt = s.lang === 'pt';
+    const showTrans = es || pt;
+    const trOf = (q) => pt ? q.trp : q.tr;
+    const T = es ? {
+      start: 'Empezar', emptyDesc1: 'Presiona el disco para sacar una cita al azar.', emptyDesc2: 'Adivina de qué momento es antes de revelar.',
+      reveal: 'Revelar respuesta', drawnWord: 'sorteadas', drawn: 'Sorteadas', review: 'Repaso', close: 'Cerrar ✕',
+      empty: 'Aún no hay citas sorteadas.', assign: '+ Asignar imagen a esta cita',
+      confirmTitle: '¿Reiniciar?', confirmBody: 'Se borra todo lo sorteado y se vuelve a llenar el bolillero.',
+      cancel: 'Cancelar', reset: 'Reiniciar',
+      drawEmpty: 'Pool vacío · reinicia', drawAgain: 'Sortear otra', draw: 'Sortear'
+    } : pt ? {
+      start: 'Começar', emptyDesc1: 'Pressione o disco para sortear uma fala aleatória.', emptyDesc2: 'Adivinhe de que momento é antes de revelar.',
+      reveal: 'Revelar resposta', drawnWord: 'sorteadas', drawn: 'Sorteadas', review: 'Revisão', close: 'Fechar ✕',
+      empty: 'Ainda não há falas sorteadas.', assign: '+ Atribuir imagem a esta fala',
+      confirmTitle: 'Reiniciar?', confirmBody: 'Apaga tudo o que foi sorteado e enche o globo de novo.',
+      cancel: 'Cancelar', reset: 'Reiniciar',
+      drawEmpty: 'Pote vazio · reinicie', drawAgain: 'Sortear outra', draw: 'Sortear'
+    } : {
+      start: 'Start', emptyDesc1: 'Press the puck to draw a random quote.', emptyDesc2: 'Guess which moment it is before revealing.',
+      reveal: 'Reveal answer', drawnWord: 'drawn', drawn: 'Drawn', review: 'Review', close: 'Close ✕',
+      empty: 'No quotes drawn yet.', assign: '+ Assign image to this quote',
+      confirmTitle: 'Reset?', confirmBody: 'This clears everything drawn and refills the drum.',
+      cancel: 'Cancel', reset: 'Reset',
+      drawEmpty: 'Pool empty · reset', drawAgain: 'Draw another', draw: 'Draw'
+    };
+    return {
+      isIdle: !s.spinning && !cur,
+      isSpinning: s.spinning,
+      hasCurrent: !!cur && !s.spinning,
+      spinText: s.spinText,
+      currentText: cur ? cur.text : '',
+      currentTr: cur ? trOf(cur) : '',
+      showTr: showTrans && !!cur && s.revealed && !!trOf(cur) && trOf(cur) !== cur.text,
+      currentEp: cur ? cur.ep : '',
+      currentTs: cur ? cur.ts : '',
+      currentImgEl: (cur && s.images[cur.id]) ? React.createElement('img', { src: s.images[cur.id], alt: 'cita', style: { display: 'block', width: '100%', maxHeight: 'calc(100vh - 210px)', objectFit: 'contain', background: '#0d0608', margin: '0 auto' } }) : null,      isRevealed: s.revealed,
+      showImg: !!cur && hasImg,
+      showQuoteMain: !!cur && !hasImg,
+      showQuoteReveal: !!cur && hasImg && s.revealed,
+      noImgReveal: !!cur && !hasImg && s.revealed,
+      needsAssign: !!cur && !hasImg,
+      canReveal: !!cur && !s.spinning && !s.revealed,
+      drawDisabled: s.spinning || s.remaining.length === 0,
+      drawLabel: s.remaining.length === 0 ? T.drawEmpty : (cur || s.spinning ? T.drawAgain : T.draw),
+      drawBtnStyle,
+      drawnCount: s.history.length,
+      total: this.all.length,
+      history: s.history,
+      historyView: s.history.map(h => ({ ...h, trShown: pt ? h.trp : h.tr, onClick: () => this.pick(h.id) })),
+      reviewOpen: s.reviewOpen,
+      reviewView: s.history.map(h => ({ ...h, trShown: pt ? h.trp : h.tr, hasImg: !!s.images[h.id], imgEl: s.images[h.id] ? React.createElement('img', { src: s.images[h.id], alt: 'cita', style: { display: 'block', width: '100%', height: '128px', objectFit: 'cover', objectPosition: 'top', background: '#0d0608' } }) : null })),
+      onReview: this.toggleReview,
+      canNav: !!cur && !s.spinning,
+      onOlder: this.goOlder,
+      onNewer: this.goNewer,
+      noOlder,
+      noNewer,
+      navPrevStyle: navBtn + (noOlder ? ' opacity: .35; cursor: not-allowed;' : ''),
+      navNextStyle: navBtn + (noNewer ? ' opacity: .35; cursor: not-allowed;' : ''),
+      isEs: showTrans,
+      t: T,
+      onLangEs: this.setLang('es'),
+      onLangEn: this.setLang('en'),
+      onLangPt: this.setLang('pt'),
+      hitKey: s.hitKey,
+      onStrike: this.strike,
+      startBtnStyle: 'width: 132px; height: 132px; margin: 0 auto 22px; border-radius: 50%; border: 3px solid rgba(232,40,95,.6); background: rgba(232,40,95,.08); color: inherit; display: flex; align-items: center; justify-content: center; font-size: 56px; cursor: pointer;',
+      langEsStyle: this._langStyle(es),
+      langEnStyle: this._langStyle(s.lang === 'en'),
+      langPtStyle: this._langStyle(pt),
+      confirmReset: s.confirmReset,
+      onConfirmReset: this.doReset,
+      onCancelReset: this.cancelReset,
+      historyEmpty: s.history.length === 0,
+      onDraw: this.draw,
+      onReveal: this.reveal,
+      onReset: this.reset,
+      onBulkFiles: this.onBulkFiles,
+      onAssignFile: this.onAssign,
+    };
+  }
+}
+</script>
+</body>
+</html>
