@@ -65,7 +65,7 @@
           <div style="width: 100%; max-width: 1240px; animation: hrbPop .5s cubic-bezier(.2,.9,.25,1) both; text-align: center;">
 
             <sc-if value="{{ showImg }}" hint-placeholder-val="{{ false }}">
-              <div style="position: relative; border-radius: 18px; overflow: hidden; margin-bottom: 18px;">
+              <div onClick="{{ onOpenCurrentImg }}" style="position: relative; border-radius: 18px; overflow: hidden; margin-bottom: 18px; cursor: zoom-in;">
                 {{ currentImgEl }}
                 <sc-if value="{{ isRevealed }}" hint-placeholder-val="{{ false }}">
                   <div style="position: absolute; inset: 0; background: rgba(3,1,2,.7); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 5vh 6%; text-align: center;">
@@ -195,6 +195,12 @@
           <button onClick="{{ onConfirmReset }}" style="flex: 1; min-height: 48px; border: none; background: #e8285f; color: #0d0608; border-radius: 12px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 15px; cursor: pointer;">{{ t.reset }}</button>
         </div>
       </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ lightboxOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ onCloseLightbox }}" style="position: fixed; inset: 0; z-index: 70; background: rgba(13,6,8,.95); display: flex; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out;">
+      {{ lightboxImgEl }}
+      <button onClick="{{ onCloseLightbox }}" style="position: absolute; top: 16px; right: 20px; width: 44px; height: 44px; border: 1px solid rgba(242,230,196,.3); background: rgba(3,1,2,.6); color: #f6eccb; border-radius: 50%; font-size: 18px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">✕</button>
     </div>
   </sc-if>
 </div>
@@ -366,6 +372,7 @@ class Component extends DCLogic {
       lang: 'es',
       hitKey: 0,
       hitting: false,
+      lightbox: null,
     };
     this._spinTimer = null;
     this._spinStop = null;
@@ -384,11 +391,13 @@ class Component extends DCLogic {
     fetch('assets/images.json').then(r => r.json())
       .then(m => this.setState(s => ({ images: { ...m, ...s.images } })))
       .catch(() => {});
+    window.addEventListener('keydown', this._onLightboxKey);
   }
 
   componentWillUnmount() {
     clearInterval(this._spinTimer);
     clearTimeout(this._spinStop);
+    window.removeEventListener('keydown', this._onLightboxKey);
   }
 
   _pushCurrent(s) {
@@ -463,6 +472,12 @@ class Component extends DCLogic {
   };
 
   cancelReset = () => { this.setState({ confirmReset: false }); };
+
+  openLightbox = (src) => () => { this.setState({ lightbox: src }); };
+
+  closeLightbox = () => { this.setState({ lightbox: null }); };
+
+  _onLightboxKey = (e) => { if (e.key === 'Escape' && this.state.lightbox) this.closeLightbox(); };
 
   setLang = (lang) => () => { this.setState({ lang }); };
 
@@ -571,7 +586,11 @@ class Component extends DCLogic {
       history: s.history,
       historyView: s.history.map(h => ({ ...h, trShown: pt ? h.trp : h.tr, onClick: () => this.pick(h.id) })),
       reviewOpen: s.reviewOpen,
-      reviewView: s.history.map(h => ({ ...h, trShown: pt ? h.trp : h.tr, hasImg: !!s.images[h.id], imgEl: s.images[h.id] ? React.createElement('img', { src: s.images[h.id], alt: 'cita', style: { display: 'block', width: '100%', height: '128px', objectFit: 'cover', objectPosition: 'top', background: '#0d0608' } }) : null })),
+      lightboxOpen: !!s.lightbox,
+      lightboxImgEl: s.lightbox ? React.createElement('img', { src: s.lightbox, alt: 'cita', style: { maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', display: 'block' } }) : null,
+      onCloseLightbox: this.closeLightbox,
+      onOpenCurrentImg: (cur && s.images[cur.id]) ? this.openLightbox(s.images[cur.id]) : null,
+      reviewView: s.history.map(h => ({ ...h, trShown: pt ? h.trp : h.tr, hasImg: !!s.images[h.id], imgEl: s.images[h.id] ? React.createElement('img', { src: s.images[h.id], alt: 'cita', onClick: this.openLightbox(s.images[h.id]), style: { display: 'block', width: '100%', height: '128px', objectFit: 'cover', objectPosition: 'top', background: '#0d0608', cursor: 'zoom-in' } }) : null })),
       onReview: this.toggleReview,
       canNav: !!cur && !s.spinning,
       onOlder: this.goOlder,
