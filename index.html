@@ -587,7 +587,7 @@ class Component extends DCLogic {
       historyView: s.history.map(h => ({ ...h, trShown: pt ? h.trp : h.tr, onClick: () => this.pick(h.id) })),
       reviewOpen: s.reviewOpen,
       lightboxOpen: !!s.lightbox,
-      lightboxImgEl: s.lightbox ? React.createElement('img', { src: s.lightbox, alt: 'cita', style: { maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', display: 'block' } }) : null,
+      lightboxImgEl: s.lightbox ? React.createElement('img', { src: s.lightbox, alt: 'cita', style: { width: '100%', height: '100%', objectFit: 'contain', display: 'block' } }) : null,
       onCloseLightbox: this.closeLightbox,
       onOpenCurrentImg: (cur && s.images[cur.id]) ? this.openLightbox(s.images[cur.id]) : null,
       reviewView: s.history.map(h => ({ ...h, trShown: pt ? h.trp : h.tr, hasImg: !!s.images[h.id], imgEl: s.images[h.id] ? React.createElement('img', { src: s.images[h.id], alt: 'cita', onClick: this.openLightbox(s.images[h.id]), style: { display: 'block', width: '100%', height: '128px', objectFit: 'cover', objectPosition: 'top', background: '#0d0608', cursor: 'zoom-in' } }) : null })),
